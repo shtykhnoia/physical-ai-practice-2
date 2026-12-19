@@ -46,6 +46,8 @@ def parse_args() -> argparse.Namespace:
                         help="Интервал сохранения чекпоинтов (default: 50)")
     parser.add_argument("--seed", type=int, default=1,
                         help="Random seed (default: 1)")
+    parser.add_argument("--box_target", type=float)
+    parser.add_argument("--robot_target_qpos", type=float)
     return parser.parse_args()
 
 
@@ -83,6 +85,11 @@ def main():
 
     env_cfg = registry.get_default_config(ENV_NAME)
     apply_mjx_overrides_to_playground_cfg(env_cfg)
+    if args.box_target is not None:
+        env_cfg.reward_config.scales.box_target = args.box_target
+    if args.robot_target_qpos is not None:
+        env_cfg.reward_config.scales.robot_target_qpos = args.robot_target_qpos
+    torch.manual_seed(args.seed)
     raw_env = registry.load(ENV_NAME, config=env_cfg)
 
     brax_env = wrapper_torch.RSLRLBraxWrapper(
