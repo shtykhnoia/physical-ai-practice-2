@@ -38,6 +38,10 @@ def report():
     lines.append(f"Наибольшее отклонение SR: {leaders} ({largest*10} п.п.)." if largest else "По SR варианты не различаются. По одной награде выбрать лучшую политику нельзя.")
     reward_test = "снизилась" if runs["box_target_zero"]["reward"] < runs["baseline"]["reward"] else "не снизилась"
     sr_test = "снижение SR не проверить из-за нулевого baseline" if not base else ("SR снизился" if scores["box_target_zero"] < base else "SR не снизился")
+    if not any(scores.values()) and not any(ep["grasp"] for run in runs.values() for ep in run["episodes"]):
+        ratio = runs["qpos_strong"]["reward"] / runs["baseline"]["reward"]
+        saving = 100 * (1 - runs["half_iters"]["seconds"] / runs["baseline"]["seconds"])
+        lines.append(f"**Время и поведение.** Сокращение числа итераций сэкономило {saving:.1f}% времени. Ни одна политика не подняла куб выше порога захвата за 50 эпизодов. Даже при награде в {ratio:.1f} раза выше исходной в qpos_strong перенос не состоялся. Это согласуется с поощрением стартовой позы, но по конечному расстоянию нельзя установить, оставалась ли рука неподвижной.")
     lines.append(f"**Гипотеза.** При нулевом box_target средняя награда {reward_test}; {sr_test}. Один seed обучения и десять эпизодов дают лишь предварительную оценку: один успех меняет SR на 10 п.п.")
     Path("REPORT.md").write_text("\n\n".join(lines), encoding="utf-8")
 
