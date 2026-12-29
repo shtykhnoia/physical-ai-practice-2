@@ -6,7 +6,7 @@ from pathlib import Path
 
 experiments = {
     "baseline": ("", "—"),
-    "half_iters": ("--max_iters 500", "max_iters = 500"),
+    "half_iters": ("--max_iters 500", "--max_iters 500"),
     "box_target_strong": ("--box_target 40.0", "env_cfg.reward_config.scales.box_target = 40.0"),
     "qpos_strong": ("--robot_target_qpos 30.0", "env_cfg.reward_config.scales.robot_target_qpos = 30.0"),
     "box_target_zero": ("--box_target 0.0", "env_cfg.reward_config.scales.box_target = 0.0"),
@@ -62,10 +62,17 @@ def run():
         reward = data["reward"]
         if name == "baseline":
             base_reward, base_wins = reward, wins
-        rows.append(f"|{name}|`{change}`|`python {command}`|{reward:.3f}|{wins}/10|{reward-base_reward:+.3f}|{(wins-base_wins)*10:+d}|{data['seconds']}|Подъём: {lifts}/10, средняя ошибка {distance:.1f} см|")
-        Path("results.md").write_text(
-            "# Результаты PandaPickCube\n\n|Опыт|Изменение|Запуск|mean_reward|SR|Δ reward|Δ SR, п.п.|Время, с|Поведение|\n"
-            "|---|---|---|---:|---:|---:|---:|---:|---|\n" + "\n".join(rows) + "\n", encoding="utf-8")
+        rows.append(
+            f"|{name}|`{change}`|`python {command}`|"
+            f"{reward:.3f}|{wins}/10|{reward-base_reward:+.3f}|{(wins-base_wins)*10:+d}|"
+            f"{data['seconds']}|{lifts}/10|{distance:.1f}|"
+        )
+    Path("results.md").write_text(
+        "# Результаты PandaPickCube\n\n"
+        "|Опыт|Изменение|Команда обучения|mean_reward|SR|Δ награды|Δ SR, п.п.|Время, с|Подъём|Ошибка, см|\n"
+        "|---|---|---|---:|---:|---:|---:|---:|---:|---:|\n"
+        + "\n".join(rows) + "\n", encoding="utf-8"
+    )
 
 
 if __name__ == "__main__":

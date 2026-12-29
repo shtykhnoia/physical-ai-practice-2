@@ -16,6 +16,17 @@
 | qpos_strong | `robot_target_qpos = 30` | 0/10 | 36.8 |
 | box_target_zero | `box_target = 0` | 0/10 | 37.1 |
 
+## Проверка результатов
+
+[Сводная таблица](results.md) содержит точные изменения параметров и команды обучения. [Кривые и разбор гипотезы](REPORT.md) построены по сохранённым данным. Чтобы пересобрать таблицу и график на машине с Python и Matplotlib, выполните из корня проекта:
+
+```bash
+python practice2.py
+python analysis2.py
+```
+
+При наличии всех пяти `evaluation.json` обучение не запускается. Текст анализа в `practice2.md` относится к этой серии.
+
 ## Повторный запуск
 
 Откройте [practice2.ipynb](practice2.ipynb) из корня проекта в окружении Python 3.12 с поддержкой CUDA в PyTorch и JAX. Для запуска на T4 использовались PyTorch 2.8, torchvision 0.23 и JAX 0.6.2 с CUDA 12. Для загрузки модели Franka Emika Panda нужны Git и доступ к MuJoCo Menagerie.
@@ -23,3 +34,12 @@
 Блокнот сохраняет новые результаты в `gpu_run/logs/` и строит графики по ним. Для независимого повтора нужен пустой каталог `gpu_run/`.
 
 В [logs/](logs/) сохранены результаты пяти запусков на Tesla T4. Каждый `evaluation.json` содержит историю награды и данные 10 оценочных эпизодов. Для `qpos_strong` и `box_target_zero` в истории встречаются повторные номера итераций после восстановления из чекпоинтов.
+
+
+Для новой серии на Linux с NVIDIA GPU установите зависимости командой `python -m pip install -r requirements-practice2.txt`. После выполнения блокнота кривые можно сравнить с помощью `tensorboard --logdir gpu_run/logs`. Пример проверки базовой политики из корня проекта после обучения:
+
+```bash
+python inference.py --checkpoint gpu_run/logs/baseline/model_1000.pt --episodes 10 --seed 42
+```
+
+Чекпоинты и события TensorBoard не входят в Git. В `half_iters` последний чекпоинт — `model_499.pt`, у остальных — `model_1000.pt`.
